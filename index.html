@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Be My Valentine ❤️</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .container {
+      background: white;
+      padding: 40px 30px;
+      border-radius: 25px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+      width: 90%;
+      max-width: 420px;
+    }
+
+    h1 {
+      color: #ff4d6d;
+      margin-bottom: 25px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    button {
+      padding: 15px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      transform-origin: center;
+    }
+
+    #yesBtn {
+      background-color: #ff4d6d;
+      color: white;
+    }
+
+    #noBtn {
+      background-color: #adb5bd;
+      color: white;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Photo Card */
+    .photo-card {
+      margin: 20px auto;
+      width: 220px;
+      padding: 10px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 12px 25px rgba(0,0,0,0.25);
+    }
+
+    .photo-card img {
+      width: 100%;
+      border-radius: 15px;
+    }
+
+    /* Music Player */
+    .player {
+      margin-top: 20px;
+    }
+
+    .progress-container {
+      background: #eee;
+      border-radius: 10px;
+      height: 8px;
+      width: 100%;
+      cursor: pointer;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+
+    .progress {
+      background: #ff4d6d;
+      height: 100%;
+      width: 0%;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .play-btn {
+      background: #ff4d6d;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1 id="question">Are you my Valentine? 💖</h1>
+
+    <div class="buttons" id="buttons">
+      <button id="yesBtn">Yes ❤️</button>
+      <button id="noBtn">No 😅</button>
+    </div>
+
+    <div id="result" class="hidden">
+      <h1>Yayyyy 💕</h1>
+      <p>You just made my Valentine special 😘</p>
+
+      <div class="photo-card">
+        <img src="photo.jpg" alt="Our Photo">
+      </div>
+
+      <!-- Music Player -->
+      <div class="player">
+        <button class="play-btn" id="playPause">⏸ Pause</button>
+
+        <div class="progress-container" id="progressContainer">
+          <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="controls">
+          <span id="currentTime">0:00</span>
+          <span id="duration">0:00</span>
+        </div>
+      </div>
+    </div>
+
+    <audio id="song">
+      <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const question = document.getElementById("question");
+    const result = document.getElementById("result");
+    const buttons = document.getElementById("buttons");
+
+    const song = document.getElementById("song");
+    const playPause = document.getElementById("playPause");
+    const progress = document.getElementById("progress");
+    const progressContainer = document.getElementById("progressContainer");
+    const currentTimeEl = document.getElementById("currentTime");
+    const durationEl = document.getElementById("duration");
+
+    let yesScale = 1;
+    let noScale = 1;
+
+    // NO click logic
+    noBtn.addEventListener("click", () => {
+      yesScale += 0.2;
+      noScale -= 0.15;
+      if (noScale < 0.4) noScale = 0.4;
+
+      yesBtn.style.transform = `scale(${yesScale})`;
+      noBtn.style.transform = `scale(${noScale})`;
+    });
+
+    // YES click logic
+    yesBtn.addEventListener("click", () => {
+      question.classList.add("hidden");
+      buttons.classList.add("hidden");
+      result.classList.remove("hidden");
+      song.play();
+    });
+
+    // Play / Pause
+    playPause.addEventListener("click", () => {
+      if (song.paused) {
+        song.play();
+        playPause.textContent = "⏸ Pause";
+      } else {
+        song.pause();
+        playPause.textContent = "▶ Play";
+      }
+    });
+
+    // Update progress
+    song.addEventListener("timeupdate", () => {
+      const percent = (song.currentTime / song.duration) * 100;
+      progress.style.width = percent + "%";
+
+      currentTimeEl.textContent = formatTime(song.currentTime);
+      durationEl.textContent = formatTime(song.duration);
+    });
+
+    // Click to seek
+    progressContainer.addEventListener("click", (e) => {
+      const width = progressContainer.clientWidth;
+      const clickX = e.offsetX;
+      song.currentTime = (clickX / width) * song.duration;
+    });
+
+    function formatTime(time) {
+      if (isNaN(time)) return "0:00";
+      const minutes = Math.floor(time / 60);
+      const seconds = Math.floor(time % 60).toString().padStart(2, "0");
+      return `${minutes}:${seconds}`;
+    }
+  </script>
+
+</body>
+</html>
